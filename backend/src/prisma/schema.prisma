@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id        String    @id @default(uuid())
+  nombre    String
+  edad      Int
+  pesoKg    Float?
+  comunidad String
+  ficha     String    @unique
+  activo    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  readings  Reading[]
+}
+
+model Reading {
+  id                String   @id @default(uuid())
+  patientId         String
+  patient           Patient  @relation(fields: [patientId], references: [id])
+  spo2              Int
+  hr                Int
+  temp              Float
+  gsrVoltage        Float
+  riesgoPct         Float
+  tendenciaSubiendo Boolean
+  notas             String?
+  createdAt         DateTime @default(now())
+
+  @@index([patientId, createdAt])
+}
